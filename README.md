@@ -13,9 +13,23 @@ Tested with NRMP `0.1.4b2` and the REDUX patcher `1.0.1`.
 | Real Names | `plugins/real-names` | real car names in UI, USS sheet and NRMP's F7 menu |
 | Auto AWD | `plugins/auto-awd` | player car → AWD, drift-part cars stay RWD |
 | UV Export | `plugins/uv-export` | F11 exports the player car's UV layout to a 2048² PNG (black = paint, blue = glass) for making liveries |
+| Gearbox | `plugins/gearbox` | long-ratio final drive toggled from the feature menu (`LongGear`), with a hard top-speed cap |
+| Feature Menu | `plugins/feature-menu` | F2 overlay that toggles the other plugins from one list (keys 1–6) |
 
 Download the compiled DLLs from the [Releases](../../releases) page.
 Install: drop the DLLs into `BepInEx/plugins/`.
+
+## Changelog
+
+**1.0.3 (3.2.8)**
+
+- New: **Gearbox** — scales `maxSpeedForGear` / `targetSpeedForGear` / `maxspeed` so the car
+  reaches roughly `RatioScale ×` its stock top speed, then clamps every gear and the
+  speedometer to `TargetTopSpeed` (default 615 km/h). Off restores the exact stock values.
+  Starts disabled; toggle with key 6 in the feature menu.
+- New: **Feature Menu** — F2 overlay; keys 1–5 toggle the older plugins, 6 toggles the gearbox,
+  5 writes AWD into the current car and saves it. All features default to off.
+- Everything else unchanged from 1.0.2.
 
 ## Building
 
