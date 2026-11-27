@@ -15,13 +15,23 @@ Tested with NRMP `0.1.4b2` and the REDUX patcher `1.0.1`.
 | UV Export | `plugins/uv-export` | F11 exports the player car's UV layout to a 2048² PNG (black = paint, blue = glass) for making liveries |
 | Gearbox | `plugins/gearbox` | long-ratio final drive toggled from the feature menu (`LongGear`), with a hard top-speed cap |
 | Feature Menu | `plugins/feature-menu` | F2 overlay that toggles the other plugins from one list (keys 1–6) |
+| Park Car Remover | `plugins/park-car` | hides parking-area NPC vehicles (`Props_ParkedTraffic*`), so service areas become empty lots |
 
 Download the compiled DLLs from the [Releases](../../releases) page.
 Install: drop the DLLs into `BepInEx/plugins/`.
 
 ## Changelog
 
-**1.0.3 (3.2.8)**
+**1.0.4 (3.2.8)**
+
+- New: **Park Car Remover** — hides the `Props_ParkedTraffic` / `Props_ParkedTraffic_Trucks`
+  containers of the current chunk, so parking areas and service stops become empty lots.
+  Re-applies every second, because the map streams chunks in and out.
+  Config: `BepInEx/config/ronin.nrparkcar.cfg` (`Enabled`, `MatchName`, `ScanIntervalSeconds`).
+  `MatchName` defaults to `Props_ParkedTraffic`; set it to a longer path to clear only one area.
+- Everything else unchanged from 1.0.3.
+
+**1.0.3 (3.2.8)
 
 - New: **Gearbox** — scales `maxSpeedForGear` / `targetSpeedForGear` / `maxspeed` so the car
   reaches roughly `RatioScale ×` its stock top speed, then clamps every gear and the
