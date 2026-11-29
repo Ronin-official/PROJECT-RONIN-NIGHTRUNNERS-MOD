@@ -16,11 +16,25 @@ Tested with NRMP `0.1.4b2` and the REDUX patcher `1.0.1`.
 | Gearbox | `plugins/gearbox` | long-ratio final drive toggled from the feature menu (`LongGear`), with a hard top-speed cap |
 | Feature Menu | `plugins/feature-menu` | F2 overlay that toggles the other plugins from one list (keys 1–6) |
 | Park Car Remover | `plugins/park-car` | hides parking-area NPC vehicles (`Props_ParkedTraffic*`), so service areas become empty lots |
+| No Dirt | `plugins/no-dirt` | stops the car body from accumulating dirt (paint stays clean, including the garage view) |
 
 Download the compiled DLLs from the [Releases](../../releases) page.
 Install: drop the DLLs into `BepInEx/plugins/`.
 
 ## Changelog
+
+**1.0.5 (3.2.8)**
+
+- New: **No Dirt** — keeps the car body clean. Skips `CarLocalCustom.carDirt_getColors`
+  (the paint-side dirt tinting) and `update_carDirt` (the per-frame dirt update), and
+  re-zeroes `car_dirtAmount` on every loaded car every 2 seconds, because other systems
+  can write it back.
+  Config: `BepInEx/config/ronin.nodirt.cfg` (`Enabled`, `PollSeconds`).
+- Music: entering Race / RaceWin / RaceLoss now always switches to the race playlist
+  (previously the PA track kept playing into the race), and the race playlist is picked
+  at random instead of sequentially. Scene changes now switch immediately instead of
+  after the 2.5 s settling delay.
+- Everything else unchanged from 1.0.4.
 
 **1.0.4 (3.2.8)**
 
