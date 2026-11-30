@@ -17,11 +17,28 @@ Tested with NRMP `0.1.4b2` and the REDUX patcher `1.0.1`.
 | Feature Menu | `plugins/feature-menu` | F2 overlay that toggles the other plugins from one list (keys 1–6) |
 | Park Car Remover | `plugins/park-car` | hides parking-area NPC vehicles (`Props_ParkedTraffic*`), so service areas become empty lots |
 | No Dirt | `plugins/no-dirt` | stops the car body from accumulating dirt (paint stays clean, including the garage view) |
+| Permanent Sunset | `plugins/sunset` | forces a warm sunset sky (Azure Sky globals + fog/ambient tint); F2 row 7, restores everything when off |
+| No Plate | `plugins/no-plate` | hides the front license plate (name/material match on the player car); F2 row 9 |
 
 Download the compiled DLLs from the [Releases](../../releases) page.
 Install: drop the DLLs into `BepInEx/plugins/`.
 
 ## Changelog
+
+**1.0.6 (3.2.8)**
+
+- New: **Permanent Sunset** — writes Azure Sky's shader globals (`_Azure_RayleighColor`,
+  `_Azure_MieColor`, `_Azure_TransmittanceColor`, scattering, exposure, sun direction) from
+  `LateUpdate`, then tints fog and ambient light. Turning it off restores the captured
+  fog / ambient values. Config: `BepInEx/config/ronin.nrpermanentsunset.cfg`
+  (colors, exposure, cloud colours/density). Hot-reload the config with **F9**.
+- New: **No Plate** — hides the player car's front license plate by disabling the
+  renderers whose object or material name contains `numberPlate` (`Target` = Front / Rear / Both).
+  Re-scans every second, so it follows car changes. Config: `ronin.nrnoplate.cfg`.
+- **Feature Menu 1.6.2** — taller window, notes moved under the list, rows 7 (sunset)
+  and 9 (hide plate) added, row 8 is the AWD repair action.
+- Music: race playlist switch (from 1.0.5) unchanged.
+- Everything else unchanged from 1.0.5.
 
 **1.0.5 (3.2.8)**
 

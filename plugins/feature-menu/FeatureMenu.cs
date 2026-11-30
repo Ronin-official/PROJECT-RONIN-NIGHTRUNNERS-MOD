@@ -12,7 +12,7 @@ namespace Ronin.Menu
     /// 统一功能菜单：F3 打开/关闭，数字键 1-4 切换功能，默认全部关闭。
     /// 通过反射修改其它插件的 ConfigEntry&lt;bool&gt; Enabled。
     /// </summary>
-    [BepInPlugin(Guid, "NR Feature Menu", "1.6.0")]
+    [BepInPlugin(Guid, "NR Feature Menu", "1.6.2")]
     public class Plugin : BasePlugin
     {
         public const string Guid = "ronin.nrmenu";
@@ -38,7 +38,9 @@ namespace Ronin.Menu
                         new Feature { Label = "Drift Assist",     TypeName = "Ronin.DriftAssist.Plugin",   FieldName = "Enabled" },
             new Feature { Label = "RONIN 500KM/H Gear",  TypeName = "Ronin.LongGear.Plugin",     FieldName = "LongGear" },
             new Feature { Label = "Reset this car to RWD", TypeName = "",                     FieldName = "" },
+            new Feature { Label = "Permanent Sunset",  TypeName = "Ronin.Sunset.Plugin",      FieldName = "Enabled" },
             new Feature { Label = "AWD repair (this car)", TypeName = "",                     FieldName = "" },
+            new Feature { Label = "Hide front plate",  TypeName = "Ronin.NoPlate.Plugin",      FieldName = "Enabled" },
         };
 
         public override void Load()
@@ -62,7 +64,8 @@ namespace Ronin.Menu
 
             if (StartDisabled.Value)
                 for (int i = 0; i < Features.Length; i++)
-                    if (!string.IsNullOrEmpty(Features[i].TypeName)) SetFeature(i, false);
+                    if (!string.IsNullOrEmpty(Features[i].TypeName) && Features[i].Label != "Permanent Sunset")
+                        SetFeature(i, false);
 
             Harmony.CreateAndPatchAll(typeof(TickPatch), Guid);
             L.LogInfo("Feature menu loaded (F2)");
@@ -378,16 +381,16 @@ namespace Ronin.Menu
             {
                 if (!Plugin.Open) return;
 
-                var box = new Rect(20f, 20f, 380f, 410f);
+                var box = new Rect(20f, 20f, 430f, 560f);
                 GUI.Box(box, "RONIN FEATURES  (F2 close)");
-                GUILayout.BeginArea(new Rect(30f, 50f, 360f, 340f));
+                GUILayout.BeginArea(new Rect(32f, 52f, 406f, 490f));
 
                 for (int i = 0; i < Plugin.Features.Length; i++)
                 {
                     bool on = Plugin.IsOn(i);
                     string label = (i + 1) + ". " + Plugin.Features[i].Label +
                         (string.IsNullOrEmpty(Plugin.Features[i].TypeName) ? "" : "   [" + (on ? "ON" : "OFF") + "]");
-                    if (GUILayout.Button(label, GUILayout.Height(28f)))
+                    if (GUILayout.Button(label, GUILayout.Height(30f)))
                     {
                         if (string.IsNullOrEmpty(Plugin.Features[i].TypeName)) { if (i == 6) Plugin.ResetAwdNow(); else Plugin.ResetRwdNow(); }
                         else if (i == 0) Plugin.ClearRepairMode();
@@ -399,8 +402,9 @@ namespace Ronin.Menu
                 note5.fontSize = 10;
                 note5.normal.textColor = new Color(0.8f, 0.8f, 0.8f);
                 GUILayout.Label("1 = 四驱：原生四驱车关掉后仍是四驱", note5);
-                GUILayout.Label("5 = 500KM/H 终传；6 = 改回后驱；7 = 修回四驱", note5);
-                GUILayout.Label("7 = 修回四驱：每帧压 AWD，但不改 50:50（保原厂偏置）", note5);
+                GUILayout.Label("5 = 500KM/H 终传；6 = 改回后驱；8 = 修回四驱", note5);
+                GUILayout.Label("7 = 永久日落；9 = 隐藏前车牌", note5);
+                GUILayout.Label("8 = 修回四驱：每帧压 AWD，但不改 50:50（保原厂偏置）", note5);
                 GUILayout.Label("No.6 resets THIS car to RWD (for stuck 4WD saves).", note5);
 
                 GUILayout.Space(6f);
