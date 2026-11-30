@@ -25,6 +25,13 @@ Install: drop the DLLs into `BepInEx/plugins/`.
 
 ## Changelog
 
+**1.0.8 (3.2.8)**
+
+- **No Plate** — now also works in the garage / showroom: when there is no `playerCar`,
+  it scans renderers within `GarageRadius` (default 20 m) of the camera. Config:
+  `IncludeGarage` / `GarageRadius`.
+- Everything else unchanged from 1.0.7.
+
 **1.0.7 (3.2.8)**
 
 - **Permanent Sunset** — default exposure lowered to 0.25 (0.32 was too bright on some monitors).
