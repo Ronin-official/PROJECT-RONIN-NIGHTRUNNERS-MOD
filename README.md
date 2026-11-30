@@ -25,6 +25,16 @@ Install: drop the DLLs into `BepInEx/plugins/`.
 
 ## Changelog
 
+**1.0.9 (3.2.8)**
+
+- **Feature Menu 1.6.4** — the keyboard/click handlers still used hard-coded row indices
+  (`i == 5` / `i == 6`), so after inserting row 7 pressing **7** ran "AWD repair" instead of
+  toggling the sunset. Action rows are now detected by "no plugin type name".
+- **Permanent Sunset** — turning it off now restores the Azure time it captured
+  (`m_timeProgression` / `timeline`) in addition to fog and ambient light, so the sky
+  actually returns to its original time.
+- Everything else unchanged from 1.0.8.
+
 **1.0.8 (3.2.8)**
 
 - **No Plate** — now also works in the garage / showroom: when there is no `playerCar`,

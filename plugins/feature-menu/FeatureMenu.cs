@@ -357,8 +357,12 @@ namespace Ronin.Menu
                         KeyCode num = (KeyCode)((int)KeyCode.Alpha1 + i);
                         if (Input.GetKeyDown(num))
                         {
-                            if (i == 5) { ResetRwdNow(); continue; }
-                            if (i == 6) { ResetAwdNow(); continue; }
+                            if (string.IsNullOrEmpty(Features[i].TypeName))
+                            {
+                                if (Features[i].Label.IndexOf("RWD", StringComparison.OrdinalIgnoreCase) >= 0) ResetRwdNow();
+                                else ResetAwdNow();
+                                continue;
+                            }
                             if (i == 0) ClearRepairMode();   // 手动开 1 号 = 正常四驱（带 50:50）
                             bool now = !IsOn(i);
                             SetFeature(i, now);
@@ -409,7 +413,11 @@ namespace Ronin.Menu
                     string label = _labels[i];
                     if (GUILayout.Button(label, GUILayout.Height(30f)))
                     {
-                        if (string.IsNullOrEmpty(Plugin.Features[i].TypeName)) { if (i == 6) Plugin.ResetAwdNow(); else Plugin.ResetRwdNow(); }
+                        if (string.IsNullOrEmpty(Plugin.Features[i].TypeName))
+                        {
+                            if (Plugin.Features[i].Label.IndexOf("RWD", StringComparison.OrdinalIgnoreCase) >= 0) Plugin.ResetRwdNow();
+                            else Plugin.ResetAwdNow();
+                        }
                         else if (i == 0) Plugin.ClearRepairMode();
                         else Plugin.SetFeature(i, !on);
                     }
