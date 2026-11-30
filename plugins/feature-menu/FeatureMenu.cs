@@ -375,21 +375,38 @@ namespace Ronin.Menu
     {
         public MenuBehaviour(IntPtr ptr) : base(ptr) { }
 
+        static GUIStyle NoteStyle, WarnStyle;
+        static string[] _labels;
+        static float _labelsAt;
+
         void OnGUI()
         {
             try
             {
                 if (!Plugin.Open) return;
+                var ev = Event.current;
+                if (ev != null && ev.type != EventType.Layout && ev.type != EventType.Repaint) return;
 
                 var box = new Rect(20f, 20f, 430f, 560f);
                 GUI.Box(box, "RONIN FEATURES  (F2 close)");
                 GUILayout.BeginArea(new Rect(32f, 52f, 406f, 490f));
 
+                if (_labels == null || _labels.Length != Plugin.Features.Length || Time.unscaledTime >= _labelsAt)
+                {
+                    _labelsAt = Time.unscaledTime + 0.5f;
+                    _labels = new string[Plugin.Features.Length];
+                    for (int k = 0; k < Plugin.Features.Length; k++)
+                    {
+                        bool on0 = Plugin.IsOn(k);
+                        _labels[k] = (k + 1) + ". " + Plugin.Features[k].Label +
+                            (string.IsNullOrEmpty(Plugin.Features[k].TypeName) ? "" : "   [" + (on0 ? "ON" : "OFF") + "]");
+                    }
+                }
+
                 for (int i = 0; i < Plugin.Features.Length; i++)
                 {
                     bool on = Plugin.IsOn(i);
-                    string label = (i + 1) + ". " + Plugin.Features[i].Label +
-                        (string.IsNullOrEmpty(Plugin.Features[i].TypeName) ? "" : "   [" + (on ? "ON" : "OFF") + "]");
+                    string label = _labels[i];
                     if (GUILayout.Button(label, GUILayout.Height(30f)))
                     {
                         if (string.IsNullOrEmpty(Plugin.Features[i].TypeName)) { if (i == 6) Plugin.ResetAwdNow(); else Plugin.ResetRwdNow(); }
@@ -398,9 +415,16 @@ namespace Ronin.Menu
                     }
                 }
 
-                var note5 = new GUIStyle(GUI.skin.label);
-                note5.fontSize = 10;
-                note5.normal.textColor = new Color(0.8f, 0.8f, 0.8f);
+                if (NoteStyle == null)
+                {
+                    NoteStyle = new GUIStyle(GUI.skin.label);
+                    NoteStyle.fontSize = 10;
+                    NoteStyle.normal.textColor = new Color(0.8f, 0.8f, 0.8f);
+                    WarnStyle = new GUIStyle(GUI.skin.label);
+                    WarnStyle.fontSize = 11;
+                    WarnStyle.normal.textColor = new Color(1f, 0.85f, 0.4f);
+                }
+                var note5 = NoteStyle;
                 GUILayout.Label("1 = 四驱：原生四驱车关掉后仍是四驱", note5);
                 GUILayout.Label("5 = 500KM/H 终传；6 = 改回后驱；8 = 修回四驱", note5);
                 GUILayout.Label("7 = 永久日落；9 = 隐藏前车牌", note5);
@@ -408,9 +432,7 @@ namespace Ronin.Menu
                 GUILayout.Label("No.6 resets THIS car to RWD (for stuck 4WD saves).", note5);
 
                 GUILayout.Space(6f);
-                var small = new GUIStyle(GUI.skin.label);
-                small.fontSize = 11;
-                small.normal.textColor = new Color(1f, 0.85f, 0.4f);
+                var small = WarnStyle;
                 GUILayout.Label("联机时请自觉保持关闭", small);
                 GUILayout.Label("Keep these OFF when playing online.", small);
 

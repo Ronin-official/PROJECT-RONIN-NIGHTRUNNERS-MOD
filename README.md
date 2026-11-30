@@ -25,6 +25,16 @@ Install: drop the DLLs into `BepInEx/plugins/`.
 
 ## Changelog
 
+**1.0.7 (3.2.8)**
+
+- **Permanent Sunset** — default exposure lowered to 0.25 (0.32 was too bright on some monitors).
+  If your screen still looks blown out, open `ronin.nrpermanentsunset.cfg` and lower
+  `[Look] Exposure`, then press **F9** in game.
+- **Feature Menu 1.6.3** — no more per-frame allocations: `GUIStyle`s and button labels are
+  cached, and drawing is limited to Layout/Repaint events (opening F2 no longer causes a
+  frame drop).
+- Everything else unchanged from 1.0.6.
+
 **1.0.6 (3.2.8)**
 
 - New: **Permanent Sunset** — writes Azure Sky's shader globals (`_Azure_RayleighColor`,
