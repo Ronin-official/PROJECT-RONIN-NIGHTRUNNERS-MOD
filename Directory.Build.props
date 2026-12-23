@@ -1,0 +1,19 @@
+<Project>
+  <!-- Shared build settings for the plugin projects.
+       Override any of these on the command line, e.g.
+       dotnet build plugins/car-girl/Ronin.CarGirl.csproj -c Release ^
+         -p:BepCore="D:\NR3312\BepInEx\core" ^
+         -p:BepInterop="D:\NR3312\BepInEx\interop"
+  -->
+  <PropertyGroup>
+    <BepCore Condition="'$(BepCore)' == ''">$(MSBuildThisFileDirectory)BepInEx\core</BepCore>
+    <BepInterop Condition="'$(BepInterop)' == ''">$(MSBuildThisFileDirectory)BepInEx\interop</BepInterop>
+    <Net6Ref Condition="'$(Net6Ref)' == ''">C:\Program Files\dotnet\shared\Microsoft.NETCore.App\6.0.31</Net6Ref>
+    <LoggingAbstractions Condition="'$(LoggingAbstractions)' == '' and Exists('$(BepCore)\..\dotnet\Microsoft.Extensions.Logging.Abstractions.dll')">$(BepCore)\..\dotnet\Microsoft.Extensions.Logging.Abstractions.dll</LoggingAbstractions>
+    <LoggingAbstractions Condition="'$(LoggingAbstractions)' == '' and Exists('$(BepCore)\Microsoft.Extensions.Logging.Abstractions.dll')">$(BepCore)\Microsoft.Extensions.Logging.Abstractions.dll</LoggingAbstractions>
+  </PropertyGroup>
+  <Target Name="CheckBepInExRefs" BeforeTargets="ResolveAssemblyReferences"
+          Condition="'$(BepCore)' == '' or !Exists('$(BepCore)\BepInEx.Core.dll')">
+    <Error Text="BepInEx reference directory not found: $(BepCore). Pass -p:BepCore=... -p:BepInterop=... (see README)." />
+  </Target>
+</Project>

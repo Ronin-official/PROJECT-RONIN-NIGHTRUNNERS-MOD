@@ -1,5 +1,6 @@
 ﻿using System;
 using BepInEx;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using BepInEx.Configuration;
 using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
@@ -12,7 +13,7 @@ namespace Ronin.Menu
     /// 统一功能菜单：F3 打开/关闭，数字键 1-4 切换功能，默认全部关闭。
     /// 通过反射修改其它插件的 ConfigEntry&lt;bool&gt; Enabled。
     /// </summary>
-    [BepInPlugin(Guid, "NR Feature Menu", "1.6.2")]
+    [BepInPlugin(Guid, "NR Feature Menu", "1.6.5")]
     public class Plugin : BasePlugin
     {
         public const string Guid = "ronin.nrmenu";
@@ -411,7 +412,7 @@ namespace Ronin.Menu
                 {
                     bool on = Plugin.IsOn(i);
                     string label = _labels[i];
-                    if (GUILayout.Button(label, GUILayout.Height(30f)))
+                    if (GUILayout.Button(label, new Il2CppReferenceArray<GUILayoutOption>(new[] { GUILayout.Height(30f) })))
                     {
                         if (string.IsNullOrEmpty(Plugin.Features[i].TypeName))
                         {
@@ -433,16 +434,16 @@ namespace Ronin.Menu
                     WarnStyle.normal.textColor = new Color(1f, 0.85f, 0.4f);
                 }
                 var note5 = NoteStyle;
-                GUILayout.Label("1 = 四驱：原生四驱车关掉后仍是四驱", note5);
-                GUILayout.Label("5 = 500KM/H 终传；6 = 改回后驱；8 = 修回四驱", note5);
-                GUILayout.Label("7 = 永久日落；9 = 隐藏前车牌", note5);
-                GUILayout.Label("8 = 修回四驱：每帧压 AWD，但不改 50:50（保原厂偏置）", note5);
-                GUILayout.Label("No.6 resets THIS car to RWD (for stuck 4WD saves).", note5);
+                GUILayout.Label("1 = 四驱：原生四驱车关掉后仍是四驱", note5, new Il2CppReferenceArray<GUILayoutOption>(0));
+                GUILayout.Label("5 = 500KM/H 终传；6 = 改回后驱；8 = 修回四驱", note5, new Il2CppReferenceArray<GUILayoutOption>(0));
+                GUILayout.Label("7 = 永久日落；9 = 隐藏前车牌", note5, new Il2CppReferenceArray<GUILayoutOption>(0));
+                GUILayout.Label("8 = 修回四驱：每帧压 AWD，但不改 50:50（保原厂偏置）", note5, new Il2CppReferenceArray<GUILayoutOption>(0));
+                GUILayout.Label("No.6 resets THIS car to RWD (for stuck 4WD saves).", note5, new Il2CppReferenceArray<GUILayoutOption>(0));
 
                 GUILayout.Space(6f);
                 var small = WarnStyle;
-                GUILayout.Label("联机时请自觉保持关闭", small);
-                GUILayout.Label("Keep these OFF when playing online.", small);
+                GUILayout.Label("联机时请自觉保持关闭", small, new Il2CppReferenceArray<GUILayoutOption>(0));
+                GUILayout.Label("Keep these OFF when playing online.", small, new Il2CppReferenceArray<GUILayoutOption>(0));
 
                 GUILayout.EndArea();
             }

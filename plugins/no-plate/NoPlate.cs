@@ -22,14 +22,18 @@ namespace Ronin.NoPlate
         public static ConfigEntry<string> Target;      // Front / Rear / Both
         public static ConfigEntry<float> ScanSeconds;
         public static ConfigEntry<bool> Verbose;
+        public static ConfigEntry<string> ToggleKey;
+        public static ConfigEntry<bool> StartHidden;
 
         public override void Load()
         {
             L = Log;
             Enabled = Config.Bind("Plate", "Enabled", true, "隐藏车牌");
             Target = Config.Bind("Plate", "Target", "Front", "Front / Rear / Both");
-            ScanSeconds = Config.Bind("Plate", "ScanSeconds", 1.0f, "扫描间隔（秒）");
+            ScanSeconds = Config.Bind("Plate", "ScanSeconds", 2.0f, "扫描间隔（秒）");
             Verbose = Config.Bind("Plate", "Verbose", true, "首次匹配写日志");
+            ToggleKey = Config.Bind("Plate", "ToggleKey", "F2", "开关车牌的热键（KeyCode 名，如 F8 / F9 / F10）");
+            StartHidden = Config.Bind("Plate", "StartHidden", true, "进游戏时默认隐藏（按热键切换）");
 
             try
             {
@@ -47,18 +51,41 @@ namespace Ronin.NoPlate
         static float _nextScan;
         static readonly List<Renderer> _hidden = new List<Renderer>();
         static bool _logged;
+        static bool _hiddenNow;
+        static bool _inited;
+        static KeyCode _toggleKey = KeyCode.F2;
 
         static void Postfix()
         {
             try
             {
+                if (!_inited)
+                {
+                    _inited = true;
+                    _hiddenNow = Plugin.StartHidden.Value;
+                    try { _toggleKey = (KeyCode)Enum.Parse(typeof(KeyCode), Plugin.ToggleKey.Value, true); } catch { }
+                }
+
+                // 热键：切换车牌显示/隐藏
+                try
+                {
+                    if (Input.GetKeyDown(_toggleKey))
+                    {
+                        _hiddenNow = !_hiddenNow;
+                        if (_hiddenNow) Scan(GodConstant.Instance?.playerCar?.transform);
+                        else Restore();
+                        Plugin.L?.LogInfo("[noplate] 车牌 " + (_hiddenNow ? "隐藏" : "显示") + "（" + _toggleKey + "）");
+                    }
+                }
+                catch { }
+
                 if (Time.unscaledTime < _nextScan) return;
                 _nextScan = Time.unscaledTime + Mathf.Max(0.2f, Plugin.ScanSeconds.Value);
 
                 var gc = GodConstant.Instance;
                 var pc = gc != null ? gc.playerCar : null;
 
-                if (pc == null || !Plugin.Enabled.Value)
+                if (pc == null || !Plugin.Enabled.Value || !_hiddenNow)
                 {
                     Restore();
                     return;

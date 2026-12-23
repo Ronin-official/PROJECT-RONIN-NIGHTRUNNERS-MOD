@@ -82,7 +82,6 @@ namespace Ronin.AutoAWD
             RepairOnly = Config.Bind("AWD", "RepairOnly", false, "修复模式：每帧压回 AWD，但不改扭矩偏置（菜单 7 用，专治被改成后驱的 GTR）");
             RepairMode = RepairOnly.Value;
             Harmony.CreateAndPatchAll(typeof(CarPatch), Guid);
-            Harmony.CreateAndPatchAll(typeof(RccFixedPatch), Guid);   // 物理步进前压 AWD/bias
             L.LogInfo("Super Boost AWD 2.9.6 loaded (sleeper mode: off=" + OffForcesRwd.Value
                 + ", hybrid>" + HybridAboveKmh.Value.ToString("F0") + "km/h"
                 + ", rwd locks: " + (RwdLockedCars.Value ?? "") + ")");

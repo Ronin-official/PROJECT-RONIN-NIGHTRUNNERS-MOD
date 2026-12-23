@@ -26,14 +26,16 @@ namespace Ronin.ParkCar
         public static ConfigEntry<string> MatchName;
         public static ConfigEntry<float> Interval;
         public static ConfigEntry<bool> DumpEnabled;
+        public static ConfigEntry<bool> HideMovingTraffic;
 
         public override void Load()
         {
             Instance = this; L = Log;
             Enabled = Config.Bind("General", "Enabled", true, "隐藏停车区的 NPC 车辆容器");
             MatchName = Config.Bind("General", "MatchName", "Props_ParkedTraffic", "物体名关键词（包含匹配）");
-            Interval = Config.Bind("General", "ScanIntervalSeconds", 1.0f, "扫描间隔（秒）");
+            Interval = Config.Bind("General", "ScanIntervalSeconds", 3.0f, "扫描间隔（秒）");
             DumpEnabled = Config.Bind("Dump", "DumpEnabled", false, "true = 每个场景导出一次物体清单到 BepInEx/ParkCarDump");
+            HideMovingTraffic = Config.Bind("Traffic", "HideMovingTraffic", true, "隐藏路上行驶的 NPC 交通车（把交通密度压到 0）");
 
             try
             {
@@ -47,6 +49,8 @@ namespace Ronin.ParkCar
     internal static class Probe
     {
         static float _next;
+        static float _nextTrafficClean;
+        static string _lastCleanScene = "";
         static string _lastScene = "";
         static readonly HashSet<int> _logged = new HashSet<int>();
         static readonly HashSet<string> _dumped = new HashSet<string>();
@@ -75,6 +79,43 @@ namespace Ronin.ParkCar
                 {
                     _dumped.Add(sc.name);
                     Dump(sc);
+                }
+
+                // 行驶中的 NPC 交通车：压密度 + 关自动生成 + 清理已有车辆
+                if (Plugin.HideMovingTraffic.Value)
+                {
+                    try
+                    {
+                        var tc = PlanetJem.Roads.Traffic.TrafficCoordinator.Instance;
+                        if (tc != null)
+                        {
+                            tc.desiredNearbyTraffic_ = 0;
+                            tc.maxActiveTraffic_ = 0;
+                            tc.autoSpawn_ = false;
+                        }
+                    }
+                    catch { }
+
+                    if (now >= _nextTrafficClean)
+                    {
+                        _nextTrafficClean = now + 5f;
+                        try
+                        {
+                            _lastCleanScene = sc.name;
+                            var arr = UnityEngine.Object.FindObjectsOfType(Il2CppInterop.Runtime.Il2CppType.Of<PlanetJem.Roads.Traffic.TrafficVehicle>());
+                            if (arr != null)
+                            {
+                                for (int i = 0; i < arr.Length; i++)
+                                {
+                                    var v = arr[i] as PlanetJem.Roads.Traffic.TrafficVehicle;
+                                    if (v == null) continue;
+                                    var go = v.gameObject;
+                                    if (go != null && go.activeSelf) go.SetActive(false);
+                                }
+                            }
+                        }
+                        catch { }
+                    }
                 }
 
                 if (!Plugin.Enabled.Value) return;

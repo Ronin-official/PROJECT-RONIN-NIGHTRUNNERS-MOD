@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>Ronin.NRMusic328</AssemblyName>
@@ -8,9 +8,22 @@
     <Nullable>disable</Nullable>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <NoWarn>CS0436;CS0618</NoWarn>
-    <BepCore>D:\NR312-MP\BepInEx\core</BepCore>
-    <BepInterop>D:\NR312-MP\BepInEx\interop</BepInterop>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
   </PropertyGroup>
+  <!-- BepInEx 引用目录：优先旧的 3.2.8 安装目录，缺失时自动回退到当前 3.3.12 安装目录。
+       也可用 -p:BepCore=... -p:BepInterop=... 显式覆盖。 -->
+  <ItemGroup>
+    <Reference Include="mscorlib"><HintPath>$(Net6Ref)\mscorlib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="netstandard"><HintPath>$(Net6Ref)\netstandard.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Private.CoreLib"><HintPath>$(Net6Ref)\System.Private.CoreLib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Runtime"><HintPath>$(Net6Ref)\System.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Collections"><HintPath>$(Net6Ref)\System.Collections.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Linq"><HintPath>$(Net6Ref)\System.Linq.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Runtime.Extensions"><HintPath>$(Net6Ref)\System.Runtime.Extensions.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.IO.FileSystem"><HintPath>$(Net6Ref)\System.IO.FileSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Text.Encoding"><HintPath>$(Net6Ref)\System.Text.Encoding.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Threading"><HintPath>$(Net6Ref)\System.Threading.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
   <ItemGroup>
     <Reference Include="BepInEx.Core"><HintPath>$(BepCore)\BepInEx.Core.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="BepInEx.Unity.Common"><HintPath>$(BepCore)\BepInEx.Unity.Common.dll</HintPath><Private>false</Private></Reference>
@@ -27,8 +40,10 @@
     <Reference Include="UnityEngine.UIModule"><HintPath>$(BepInterop)\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.UI"><HintPath>$(BepInterop)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.UnityWebRequestAudioModule"><HintPath>$(BepInterop)\UnityEngine.UnityWebRequestAudioModule.dll</HintPath><Private>false</Private></Reference>    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(BepInterop)\UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(BepInterop)\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
 </Project>
+
 
 
 

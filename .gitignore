@@ -6,4 +6,9 @@ dist/
 *.zip
 *.log
 *.cfg
-
+*.dll
+*.pdb
+*.cache
+.idea/
+build/
+artifacts/

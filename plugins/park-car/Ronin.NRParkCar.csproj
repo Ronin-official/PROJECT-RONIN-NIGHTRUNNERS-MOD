@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>Ronin.NRParkCar</AssemblyName>
@@ -9,9 +9,6 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <NoWarn>CS0436;CS0618;NU1701</NoWarn>
     <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
-    <BepCore>D:\NR312-MP\BepInEx\core</BepCore>
-    <BepInterop>D:\NR312-MP\BepInEx\interop</BepInterop>
-    <Net6Ref>C:\Program Files\dotnet\shared\Microsoft.NETCore.App\6.0.31</Net6Ref>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="mscorlib"><HintPath>$(Net6Ref)\mscorlib.dll</HintPath><Private>false</Private></Reference>

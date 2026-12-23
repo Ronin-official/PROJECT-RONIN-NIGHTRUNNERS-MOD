@@ -1,134 +1,147 @@
 # Ronin NR Mods
 
-Small client-side BepInEx 6 (IL2CPP) plugins for **NIGHT-RUNNERS PRIVATE ALPHA 3.2.8**.
+Small client-side BepInEx 6 (IL2CPP) plugins for **NIGHT-RUNNERS PRIVATE ALPHA 3.3.12**
+(Unity 6000.7, IL2CPP metadata 111).
 
-Built against BepInEx `6.0.0-be.791` (Unity 6000.6, interop metadata 108).
-Tested with NRMP `0.1.4b2` and the REDUX patcher `1.0.1`.
+Built against **BepInEx 6.0.0-be.793**. The current official bleeding-edge build is
+**6.0.0-be.794** — download it from
+[BepInEx Bleeding Edge](https://builds.bepinex.dev/projects/bepinex_be)
+(`BepInEx-Unity.IL2CPP-win-x64-*.zip`). This repository does **not** bundle BepInEx,
+game assemblies/interop DLLs, or any AZX777 framework files — only source for plugins
+we wrote ourselves.
+
+> **Heads-up:** some plugins were removed and several new ones were added in this
+> 3.3.12 refresh — explore freely!  
+> 部分插件有增有减，尽情探索。
+
+## Install
+
+1. Install the official BepInEx 6 IL2CPP bleeding-edge build into your NR folder
+   ([installation guide](https://docs.bepinex.dev/master/articles/user_guide/installation/index.html)).
+   Launch the game once so BepInEx generates `BepInEx/interop` for your game version.
+2. Grab the plugin-only release zip from the **Releases** page (or build from source
+   below) and drop the desired DLLs into `BepInEx/plugins/`.
+3. Start the game and check `BepInEx/LogOutput.log` for the plugin load lines.
+
+Some plugins are configuration-driven and create their `.cfg` under `BepInEx/config/`.
+Plugins that target specific custom cars, sound packs, NRCG character files or map
+routes only work when you supply those assets yourself — **none of those assets are
+included here**.
+
+## Plugins (NR 3.3.12)
+
+### Garage, cars & character
 
 | Plugin | Folder | What it does |
 |---|---|---|
-| Neon Flow | `plugins/neonflow` | 5 underglow gradient modes in the neon shop |
-| Music | `plugins/music` | custom per-state music + manual switching (← / → with phone raised) |
-| Engine Heat Skip | `plugins/engine-heat` | F4 pins water/oil temperature |
-| Real Names | `plugins/real-names` | real car names in UI, USS sheet and NRMP's F7 menu |
-| Auto AWD | `plugins/auto-awd` | player car → AWD, drift-part cars stay RWD |
-| UV Export | `plugins/uv-export` | F11 exports the player car's UV layout to a 2048² PNG (black = paint, blue = glass) for making liveries |
-| Gearbox | `plugins/gearbox` | long-ratio final drive toggled from the feature menu (`LongGear`), with a hard top-speed cap |
-| Feature Menu | `plugins/feature-menu` | F2 overlay that toggles the other plugins from one list (keys 1–6) |
-| Park Car Remover | `plugins/park-car` | hides parking-area NPC vehicles (`Props_ParkedTraffic*`), so service areas become empty lots |
-| No Dirt | `plugins/no-dirt` | stops the car body from accumulating dirt (paint stays clean, including the garage view) |
-| Permanent Sunset | `plugins/sunset` | forces a warm sunset sky (Azure Sky globals + fog/ambient tint); F2 row 7, restores everything when off |
-| No Plate | `plugins/no-plate` | hides the front license plate (name/material match on the player car); F2 row 9 |
+| Car Girl | `plugins/car-girl` | Displays a static posed 3D character (`NRCG` mesh) next to your car in the garage / photo studio. F7 toggles; Shift+F7 / double-tap F7 cycles poses. Poses + textures go in `BepInEx/plugins/RoninCarGirl/` (not included). |
+| Garage Spawn Fix | `plugins/garage-fix` | Fixes garage spawn/switch failures: clears stale customization/resource caches, syncs a stale `player_currentDrivingCarSaveID` to the real player car, and guards the invalid neon index that aborts `OwnedCarSpawn`. |
+| Car Spec Calibrate | `plugins/car-spec` | Per-car horsepower/torque/gearbox calibration for custom cars; supports engine swaps, forced-induction scaling, downforce and weight changes. Config-driven; see `ronin.carspeccalibrate.cfg`. |
+| Car Sound Replace | `plugins/car-sound` | Maps cars to custom engine sound packs loaded from `BepInEx/CarSound/packs` (no audio assets included). |
+| Hide Driver | `plugins/seat-fix` | Hides the driver (and censor driver) for selected custom-car save IDs — useful for clean photos. Config-driven. |
+| Leak Fix | `plugins/leak-fix` | Event-driven steering-wheel hide after a custom car mounts; removes the old per-frame full-scene scan. |
+| Sky Off Reset | `plugins/sky-off-reset` | Cleanly turns Sky Modes off and restores the original time; also stops the `CarReflection.PreBake` retry loop when URP baking fails. |
 
-Download the compiled DLLs from the [Releases](../../releases) page.
-Install: drop the DLLs into `BepInEx/plugins/`.
+### Driving & tuning
+
+| Plugin | Folder | What it does |
+|---|---|---|
+| Forced Induction Unlock | `plugins/forced-induction` | Unlocks the 3.3.12 Conversions menu's forced-induction option (NA / turbo / twin turbo / supercharger), writes the choice to `CarData` and saves through the game. |
+| GR86 Varis Tune | `plugins/gr86-tune` | Dedicated tune for `gr86_varis_arising` (~1413 hp, 650 kg downforce, long 6-speed, rear-biased AWD, etc.). |
+| R35 LB17 Tune | `plugins/r35-tune` | Dedicated tune for `r35_lb17` (450 kg downforce, 410 km/h cap, stronger brakes and grip). |
+| Wheel Size Unlock | `plugins/wheel-size-unlock` | Unlocks wider ranges for rim diameter (10–32 in) and tire width (up to 450 mm) in the wheel shop. Config-driven; toggle in the F2 menu. |
+| Engine Heat Skip | `plugins/engine-heat` | Keeps engine oil/water temperature pinned so the car never overheats. F4 toggle (rebindable); config-driven. |
+
+### Time attack
+
+| Plugin | Folder | What it does |
+|---|---|---|
+| C1 Time Attack | `plugins/c1-time-attack` | Time-attack timer/HUD with sector gates, start-line setup and persistent records for the C1 route. Map/route data is not included. |
+| C1TA NRMP Bridge | `plugins/c1-nrmp-bridge` | Compatibility shim between C1TA and NightRunnersMP (origin offset handling, skip jump checks in C1). Requires NRMP and the C1 map. |
+
+### UI, photo & media
+
+| Plugin | Folder | What it does |
+|---|---|---|
+| Menu UI | `plugins/menu-ui` | Unified in-game menu: **F2** plugin toggles, **F3** map switching, **F4** sky modes (1–4 select, 0/8/9/`-`/F6 for map tools). Drives the configs of the matching plugins. |
+| UV Export 2 | `plugins/uv-export` | **F10** exports the player car's UV layout to `UVExport/<car>_uv.png` — black lines = paint, blue = glass — for drawing liveries. |
+| Music Replace | `plugins/music` | Custom per-state music and manual playlist switching; no audio files included. |
+| Chat IME | `plugins/chat-ime` | Adds IME composition (Chinese / Japanese) and clipboard paste/copy to the in-game/NRMP chat box. |
+| Real Names Lite | `plugins/real-names` | Shows real-world car names instead of the fictional ones in UI, USS sheet and NRMP lists. |
+| No Dirt | `plugins/no-dirt` | Prevents the body from accumulating dirt so paint stays clean. |
+| No Plate | `plugins/no-plate` | Hides the front/rear/both license plate(s), including in the garage. Config-driven. |
+| Park Car Remover | `plugins/park-car` | Hides parked NPC traffic containers so service areas become empty lots. Config-driven. |
+
+## Build from source
+
+Requirements: .NET SDK capable of targeting `net6.0`; an installed NR 3.3.12 with
+BepInEx 6 IL2CPP (so `BepInEx/core` and generated `BepInEx/interop` exist).
+
+```powershell
+dotnet build plugins/car-girl/Ronin.CarGirl.csproj -c Release `
+  -p:BepCore="D:\NR3312\BepInEx\core" `
+  -p:BepInterop="D:\NR3312\BepInEx\interop"
+```
+
+`Directory.Build.props` centralizes the shared reference paths:
+
+- `BepCore` / `BepInterop` — point at your own BepInEx core and generated interop.
+- `Net6Ref` — path to the .NET 6 shared framework runtime (default `6.0.31`).
+- `LoggingAbstractions` — `Microsoft.Extensions.Logging.Abstractions.dll`; auto-detected
+  from `<BepCore>\..\dotnet\` or `<BepCore>\`, otherwise pass it explicitly with
+  `-p:LoggingAbstractions=...`.
+
+All 22 active projects were compiled successfully against a NR 3.3.12 + BepInEx
+6.0.0-be.793 environment.
+
+## What is deliberately not in this repository
+
+- BepInEx binaries, game assemblies, generated `interop` DLLs or a bundled BepInEx pack.
+- **AZX777's CustomCars / PhotoStudio / FrontEndSwap / CarSwap frameworks** or any
+  files derived from them. Some plugins here can coexist with them, but no AZX code
+  is redistributed.
+- Map mods (Fukuoka Wangan, Hanshin/Kobe, C1), custom-car packages, character models,
+  liveries, textures, sound packs, save files and personal configs. Those are shared
+  privately.
+
+Removed 3.2.8-era plugins (`auto-awd`, `feature-menu`, `gearbox`, `neonflow`, `sunset`)
+are kept under `legacy/3.2.8/plugins/` for reference only — they are not built or
+tested for 3.3.12. The full old 1.0.9 source set remains available in git history and
+at the `v1.0.9` tag.
+
+## Credits & licenses
+
+- Plugin code in this repository: **MIT** (see [LICENSE](LICENSE)).
+- [BepInEx](https://github.com/BepInEx/BepInEx) — LGPL-2.1 (not bundled).
+- [HarmonyX](https://github.com/BepInEx/HarmonyX) — MIT (not bundled).
+- NIGHT-RUNNERS PRIVATE ALPHA and its assets belong to PLANET JEM / their respective
+  owners. This repository contains no game assets.
 
 ## Changelog
 
-**1.0.9 (3.2.8)**
+### 2.0.0 — 2026-12-24 — NR 3.3.12 refresh
 
-- **Feature Menu 1.6.4** — the keyboard/click handlers still used hard-coded row indices
-  (`i == 5` / `i == 6`), so after inserting row 7 pressing **7** ran "AWD repair" instead of
-  toggling the sunset. Action rows are now detected by "no plugin type name".
-- **Permanent Sunset** — turning it off now restores the Azure time it captured
-  (`m_timeProgression` / `timeline`) in addition to fog and ambient light, so the sky
-  actually returns to its original time.
-- Everything else unchanged from 1.0.8.
+- Retargeted the repository from NR 3.2.8 to **NR 3.3.12** (Unity 6000.7, metadata 111).
+- Added 17 new 3.3.12 plugin sources: **Car Girl**, **Garage Spawn Fix**, **Car Spec
+  Calibrate**, **Car Sound Replace**, **GR86 Varis Tune**, **R35 LB17 Tune**,
+  **Forced Induction Unlock**, **Hide Driver**, **C1 Time Attack**, **C1TA NRMP Bridge**,
+  **Menu UI**, **UV Export 2**, **Music Replace**, **Chat IME**, **Leak Fix**,
+  **Sky Off Reset**, **Wheel Size Unlock**.
+- Kept and refreshed five carried-over plugins: **Engine Heat Skip** (1.2.0), **No Plate**,
+  **Park Car Remover**, **No Dirt**, **Real Names Lite**.
+- Removed 3.2.8-only plugins from `plugins/` and archived them under `legacy/3.2.8/`
+  (`auto-awd`, `feature-menu`, `gearbox`, `neonflow`, `sunset`).
+- Removed old binary `dist/` dumps from the repository; use GitHub Releases for
+  plugin-only DLL packages.
+- Stopped bundling BepInEx; README now points to the official bleeding-edge builds
+  (`6.0.0-be.793` tested, `6.0.0-be.794` latest).
+- Added `Directory.Build.props` for portable reference paths and deleted hard-coded
+  machine paths from active projects.
+- Fixed Music Replace's compile on 3.3.12 interop (`UnityEngine.Unstripped.Event`).
+- **Plugin lineup changed: some plugins removed, several added — explore freely!**
 
-**1.0.8 (3.2.8)**
+### 1.0.9 — 2026-11-30 — NR 3.2.8
 
-- **No Plate** — now also works in the garage / showroom: when there is no `playerCar`,
-  it scans renderers within `GarageRadius` (default 20 m) of the camera. Config:
-  `IncludeGarage` / `GarageRadius`.
-- Everything else unchanged from 1.0.7.
-
-**1.0.7 (3.2.8)**
-
-- **Permanent Sunset** — default exposure lowered to 0.25 (0.32 was too bright on some monitors).
-  If your screen still looks blown out, open `ronin.nrpermanentsunset.cfg` and lower
-  `[Look] Exposure`, then press **F9** in game.
-- **Feature Menu 1.6.3** — no more per-frame allocations: `GUIStyle`s and button labels are
-  cached, and drawing is limited to Layout/Repaint events (opening F2 no longer causes a
-  frame drop).
-- Everything else unchanged from 1.0.6.
-
-**1.0.6 (3.2.8)**
-
-- New: **Permanent Sunset** — writes Azure Sky's shader globals (`_Azure_RayleighColor`,
-  `_Azure_MieColor`, `_Azure_TransmittanceColor`, scattering, exposure, sun direction) from
-  `LateUpdate`, then tints fog and ambient light. Turning it off restores the captured
-  fog / ambient values. Config: `BepInEx/config/ronin.nrpermanentsunset.cfg`
-  (colors, exposure, cloud colours/density). Hot-reload the config with **F9**.
-- New: **No Plate** — hides the player car's front license plate by disabling the
-  renderers whose object or material name contains `numberPlate` (`Target` = Front / Rear / Both).
-  Re-scans every second, so it follows car changes. Config: `ronin.nrnoplate.cfg`.
-- **Feature Menu 1.6.2** — taller window, notes moved under the list, rows 7 (sunset)
-  and 9 (hide plate) added, row 8 is the AWD repair action.
-- Music: race playlist switch (from 1.0.5) unchanged.
-- Everything else unchanged from 1.0.5.
-
-**1.0.5 (3.2.8)**
-
-- New: **No Dirt** — keeps the car body clean. Skips `CarLocalCustom.carDirt_getColors`
-  (the paint-side dirt tinting) and `update_carDirt` (the per-frame dirt update), and
-  re-zeroes `car_dirtAmount` on every loaded car every 2 seconds, because other systems
-  can write it back.
-  Config: `BepInEx/config/ronin.nodirt.cfg` (`Enabled`, `PollSeconds`).
-- Music: entering Race / RaceWin / RaceLoss now always switches to the race playlist
-  (previously the PA track kept playing into the race), and the race playlist is picked
-  at random instead of sequentially. Scene changes now switch immediately instead of
-  after the 2.5 s settling delay.
-- Everything else unchanged from 1.0.4.
-
-**1.0.4 (3.2.8)**
-
-- New: **Park Car Remover** — hides the `Props_ParkedTraffic` / `Props_ParkedTraffic_Trucks`
-  containers of the current chunk, so parking areas and service stops become empty lots.
-  Re-applies every second, because the map streams chunks in and out.
-  Config: `BepInEx/config/ronin.nrparkcar.cfg` (`Enabled`, `MatchName`, `ScanIntervalSeconds`).
-  `MatchName` defaults to `Props_ParkedTraffic`; set it to a longer path to clear only one area.
-- Everything else unchanged from 1.0.3.
-
-**1.0.3 (3.2.8)
-
-- New: **Gearbox** — scales `maxSpeedForGear` / `targetSpeedForGear` / `maxspeed` so the car
-  reaches roughly `RatioScale ×` its stock top speed, then clamps every gear and the
-  speedometer to `TargetTopSpeed` (default 615 km/h). Off restores the exact stock values.
-  Starts disabled; toggle with key 6 in the feature menu.
-- New: **Feature Menu** — F2 overlay; keys 1–5 toggle the older plugins, 6 toggles the gearbox,
-  5 writes AWD into the current car and saves it. All features default to off.
-- Everything else unchanged from 1.0.2.
-
-## Building
-
-Each folder has its own `.csproj`. The projects reference BepInEx and interop
-assemblies through `BepCore` / `BepInterop` properties — edit them to point at your
-own install, then:
-
-```powershell
-dotnet build plugins/auto-awd/Ronin.NRAutoAWD328.csproj -c Release
-```
-
-## Notes
-
-- All plugins are client-side. Nothing is uploaded and no server mod is required.
-- Neon gradients and drivetrain changes are not synced by NRMP; other players may not
-  see them (both players need Neon Flow to see each other's gradients).
-- No game files, models, textures or music are included in this repository.
-
-## Known issues
-
-Music plugin:
-
-- Inside the 24/7 garage the custom track keeps playing (it should be silent) and it is
-  louder than expected.
-- In the PA the custom music overlaps with the game music instead of replacing it.
-
-Both are known and currently not planned to be fixed. Everything else in the pack works
-as described.
-
-## License
-
-MIT — see [LICENSE](LICENSE).
-
-Made by Ronin-official (in-game: 玉玉症好了).
+The previous 3.2.8 release (12 plugins: Neon Flow, Music, Engine Heat Skip, Real Names,
+Auto AWD, UV Export, Gearbox, Feature Menu, Park Car Remover, No Dirt, Permanent Sunset,
+No Plate). See git history / `v1.0.9` tag for details.

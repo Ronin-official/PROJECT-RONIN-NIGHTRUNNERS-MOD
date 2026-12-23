@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Unity.IL2CPP;
@@ -11,7 +11,7 @@ namespace Ronin.EngineHeatSkip
     /// 关闭引擎过热：直接拦截 RCC 的 EngineHeat()，水温/油温不再上升。
     /// 3.2.8 版，热键默认 F4（F7 被联机菜单占用）。
     /// </summary>
-    [BepInPlugin(Guid, "NR Engine Heat Skip", "1.1.0")]
+    [BepInPlugin(Guid, "NR Engine Heat Skip", "1.2.0")]
     public class Plugin : BasePlugin
     {
         public const string Guid = "ronin.nrengineheatskip";
@@ -23,6 +23,7 @@ namespace Ronin.EngineHeatSkip
         internal static ConfigEntry<string> ExcludeNames;
 
         static bool _active;
+        internal static bool WeDisabledHeat;
         static float _gate;
         static int _skipped;
 
@@ -31,7 +32,7 @@ namespace Ronin.EngineHeatSkip
             L = Log;
             Enabled = Config.Bind("Heat", "Enabled", true, "turn off engine overheat (water/oil stays cool)");
             PlayerOnly = Config.Bind("Heat", "PlayerOnly", true, "only affect the local player car");
-            ToggleKey = Config.Bind("Heat", "ToggleKey", "F4", "toggle key");
+            ToggleKey = Config.Bind("Heat", "ToggleKey", "F11", "toggle key");
             ExcludeNames = Config.Bind("Heat", "ExcludeNames", "RONIN,Tommykaira,ZZ", "cars with these name parts keep vanilla heat");
             _active = Enabled.Value;
             Harmony.CreateAndPatchAll(typeof(EngineHeatPatch), Guid);
@@ -52,7 +53,7 @@ namespace Ronin.EngineHeatSkip
                 if (Enum.TryParse<KeyCode>(ToggleKey.Value, true, out k)) return k;
             }
             catch { }
-            return KeyCode.F4;
+            return KeyCode.F11;
         }
 
         static bool IsExcluded(string goName)
@@ -114,7 +115,24 @@ namespace Ronin.EngineHeatSkip
                         _active = !_active;
                         L.LogInfo("[heat] overheat skip: " + (_active ? "ON" : "OFF"));
                     }
-                    if (!_active) return;
+
+                    if (!_active)
+                    {
+                        // 关闭时把 useEngineHeat 恢复，否则水温永远不涨
+                        if (Plugin.WeDisabledHeat)
+                        {
+                            try
+                            {
+                                var g2 = GodConstant.Instance;
+                                var c2 = g2 != null ? g2.playerCar : null;
+                                if (c2 != null) c2.useEngineHeat = true;
+                            }
+                            catch { }
+                            Plugin.WeDisabledHeat = false;
+                            L.LogInfo("[heat] useEngineHeat restored");
+                        }
+                        return;
+                    }
 
                     _gate += Time.deltaTime;
                     if (_gate < 1f) return;
@@ -132,6 +150,7 @@ namespace Ronin.EngineHeatSkip
                         // 某些车会重新打开，强制关掉
                         if (_skipped2++ < 5) L.LogInfo("[heat] useEngineHeat re-disabled");
                         car.useEngineHeat = false;
+                        Plugin.WeDisabledHeat = true;
                     }
                 }
                 catch { }

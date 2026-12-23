@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Ronin.RealNamesLite
 {
-    [BepInPlugin(Guid, "NR Real Names Lite", "1.0.0")]
+    [BepInPlugin(Guid, "NR Real Names Lite", "1.0.2")]
     public class Plugin : BasePlugin
     {
         public const string Guid = "ronin.nrrealnameslite";
@@ -42,7 +42,7 @@ namespace Ronin.RealNamesLite
             }
             catch (Exception e) { L.LogWarning("NRMP title patch failed: " + e.Message); }
 
-            L.LogInfo("NR Real Names Lite 1.0.1 loaded");
+            L.LogInfo("NR Real Names Lite 1.0.2 loaded");
         }
 
         internal static readonly System.Collections.Generic.Dictionary<int, string> Cache =

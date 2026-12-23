@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using HarmonyLib;
 using System.Collections.Generic;
 using System.IO;
@@ -79,6 +79,7 @@ namespace Ronin.NRProjectRonin
 					if (next) MusicReplace311.PlayNext();
 					if (prev) MusicReplace311.PlayPrev();
 				}
+				if (MusicReplace311.PhoneOpen()) MusicReplace311.PhonePanelKeys();
 			}
 			catch { }
 
@@ -88,6 +89,93 @@ namespace Ronin.NRProjectRonin
 				if (now < _nextSlow) return;
 				_nextSlow = now + 0.35f;
 				MusicReplace311.SlowTick();
+			}
+			catch { }
+		}
+
+
+
+		internal static int _panelSel = -1;
+		static Vector2 _panelScroll;
+
+		internal static void PhonePanelKeys()
+		{
+			try
+			{
+				var list = ListFor(_stateKey);
+				if (list == null || list.Count == 0) return;
+				if (_panelSel < 0 || _panelSel >= list.Count) _panelSel = _index >= 0 ? _index : 0;
+
+				if (UnityEngine.Input.GetKeyDown(KeyCode.K)) _panelSel = (_panelSel + 1) % list.Count;
+				if (UnityEngine.Input.GetKeyDown(KeyCode.J)) _panelSel = (_panelSel - 1 + list.Count) % list.Count;
+				if (UnityEngine.Input.GetKeyDown(KeyCode.Return)) StartLoad(list[_panelSel]);
+
+				// F8 已停用：反复切换会导致音频反复加载，帧数崩（cfg: ReplaceMusic 控制来源）
+				if (UnityEngine.Input.GetKeyDown(KeyCode.F9))
+				{
+					if (PlayMode != null)
+					{
+						int nextMode = PlayMode.Value == "Sequential" ? 1 : PlayMode.Value == "Shuffle" ? 2 : 0;
+						PlayMode.Value = nextMode == 0 ? "Sequential" : nextMode == 1 ? "Shuffle" : "Single";
+						Plugin.L?.LogInfo("[music] mode -> " + PlayMode.Value);
+					}
+				}
+			}
+			catch { }
+		}
+
+		internal static void DrawPhonePanel()
+		{
+			if (true) return;   // 暂时关闭 IMGUI 面板（会拖帧）
+			try
+			{
+				if (!PhoneOpen()) return;
+				if (UnityEngine.Unstripped.Event.current != null && UnityEngine.Unstripped.Event.current.type != UnityEngine.Unstripped.EventType.Repaint) return;
+
+				bool isCustom = Enabled != null && Enabled.Value;
+				if (!isCustom)
+				{
+					var boxOff = new UnityEngine.Rect(24f, 90f, 380f, 64f);
+					UnityEngine.GUI.Box(boxOff, "PLAYLIST   [Official]");
+					UnityEngine.GUI.Label(new UnityEngine.Rect(34f, 118f, 360f, 22f), "Game soundtrack in use - press F8 for custom");
+					UnityEngine.GUI.Label(new UnityEngine.Rect(24f, 158f, 640f, 22f), "F8 source   F9 mode");
+					return;
+				}
+
+				var list = ListFor(_stateKey);
+				if (list == null || list.Count == 0) return;
+				if (_panelSel < 0 || _panelSel >= list.Count) _panelSel = _index >= 0 ? _index : 0;
+
+				const float w = 380f;
+				const float rowH = 22f;
+				int visible = 14;
+				float x = 24f;
+				float y = 90f;
+				float h = 46f + visible * rowH;
+
+				var box = new UnityEngine.Rect(x, y, w, h);
+				string src = (Enabled != null && Enabled.Value) ? "Custom" : "Official";
+				string mode = PlayMode != null ? PlayMode.Value : "?";
+				UnityEngine.GUI.Box(box, "PLAYLIST   [" + src + " / " + mode + "]");
+
+				int first = Mathf.Max(0, _panelSel - visible / 2);
+				if (first + visible > list.Count) first = Mathf.Max(0, list.Count - visible);
+
+				for (int i = 0; i < visible; i++)
+				{
+					int idx = first + i;
+					if (idx >= list.Count) break;
+
+					string nm = System.IO.Path.GetFileNameWithoutExtension(list[idx]) ?? "";
+					if (nm.Length > 42) nm = nm.Substring(0, 42) + "...";
+					string line = (idx == _panelSel ? "> " : "  ") + (idx == _index ? "*  " : "   ") + nm;
+
+					var r = new UnityEngine.Rect(x + 10f, y + 26f + i * rowH, w - 20f, rowH);
+					UnityEngine.GUI.Label(r, line);
+				}
+
+				UnityEngine.GUI.Label(new UnityEngine.Rect(x, y + h + 4f, w + 260f, 22f),
+					"J/K select   Enter play   Left/Right prev-next   F8 source   F9 mode");
 			}
 			catch { }
 		}
@@ -114,7 +202,23 @@ namespace Ronin.NRProjectRonin
 						}
 						if (text != MusicReplace311._stateKey && now >= MusicReplace311._nextStateChange)
 						{
-							MusicReplace311._nextStateChange = now + 2f;
+							// 延迟切换：等场景/比赛加载完成后再换歌单，避免卡顿
+							bool doSwitch = true;
+							if (MusicReplace311._pendingState != text)
+							{
+								MusicReplace311._pendingState = text;
+								MusicReplace311._pendingAt = now;   // 进场景立即切
+								doSwitch = false;
+							}
+							else if (now < MusicReplace311._pendingAt)
+							{
+								doSwitch = false;
+							}
+
+							if (doSwitch)
+							{
+							MusicReplace311._pendingState = null;
+							MusicReplace311._nextStateChange = now + 0.2f;
 							bool flag = string.IsNullOrEmpty(MusicReplace311._stateKey);
 							MusicReplace311._prevState = MusicReplace311._stateKey;
 							MusicReplace311._stateKey = text;
@@ -135,15 +239,18 @@ namespace Ronin.NRProjectRonin
 								}));
 							}
 							bool flag2 = text == "MainMenu" || text == "Loading" || (text == "Garage" && MusicReplace311._trackState != "Garage") || (text == "Storage" && MusicReplace311._trackState != "Storage") || (text == "Cruise" && (MusicReplace311._trackState == "Garage" || MusicReplace311._trackState == "Storage" || MusicReplace311._trackState == "Loading"));
+							// 进入比赛/结算必须换歌单：PA 的歌不能继续带进比赛
+							bool flagRace = text == "Race" || text == "RaceWin" || text == "RaceLoss";
 							AudioSource act = MusicReplace311.ActiveSrc();
 						bool flag3 = act != null && act.clip != null && act.isPlaying;
-							if (flag || flag2 || !flag3)
+							if (flag || flag2 || flagRace || !flag3)
 							{
 								MusicReplace311._readyClip = null;
 								int kept;
 								if (MusicReplace311._stateIndex.TryGetValue(text ?? "", out kept)) MusicReplace311._index = kept;
 								else MusicReplace311._index = -1;
 								MusicReplace311.PlayNext();
+							}
 							}
 						}
 						MusicReplace311.PumpLoad();
@@ -467,7 +574,7 @@ namespace Ronin.NRProjectRonin
 		}
 
 		// Token: 0x060000B1 RID: 177 RVA: 0x0000C5C0 File Offset: 0x0000A7C0
-		private static List<string> ListFor(string state)
+		internal static List<string> ListFor(string state)
 		{
 			List<string> list;
 			if (MusicReplace311._lists.TryGetValue(state, out list) && list.Count > 0)
@@ -649,6 +756,32 @@ namespace Ronin.NRProjectRonin
 			_queuedDir = dir;
 		}
 
+
+		internal static int PickNextIndex(int count)
+		{
+			try
+			{
+				string mode = PlayMode != null ? (PlayMode.Value ?? "Sequential") : "Sequential";
+				if (mode.Equals("Single", StringComparison.OrdinalIgnoreCase)) return _index < 0 ? 0 : _index;
+
+				// 比赛状态下：从比赛歌单里随机一首
+				string st = _stateKey ?? "";
+				if ((st == "Race" || st == "RaceWin" || st == "RaceLoss") && count > 1)
+				{
+					return UnityEngine.Random.Range(0, count);
+				}
+
+				if (mode.Equals("Shuffle", StringComparison.OrdinalIgnoreCase))
+				{
+					if (count <= 1) return 0;
+					int r = UnityEngine.Random.Range(0, count - 1);
+					return r >= _index ? r + 1 : r;
+				}
+			}
+			catch { }
+			return (_index + 1) % count;
+		}
+
 		internal static void PlayNext()
 		{
 			try
@@ -660,7 +793,7 @@ namespace Ronin.NRProjectRonin
 					List<string> list = MusicReplace311.ListFor(MusicReplace311._stateKey);
 					if (list.Count != 0)
 					{
-						MusicReplace311._index = (MusicReplace311._index + 1) % list.Count;
+						MusicReplace311._index = MusicReplace311.PickNextIndex(list.Count);
 						MusicReplace311.StartLoad(list[MusicReplace311._index]);
 					}
 				}
@@ -693,7 +826,7 @@ namespace Ronin.NRProjectRonin
 		}
 
 		// Token: 0x060000B4 RID: 180 RVA: 0x0000C97C File Offset: 0x0000AB7C
-		private static void StartLoad(string path)
+		internal static void StartLoad(string path)
 		{
 			try
 			{
@@ -776,9 +909,10 @@ namespace Ronin.NRProjectRonin
 				var list = ListFor(_stateKey);
 				if (list == null || list.Count == 0) return;
 
-				int next = (_index + 1) % list.Count;
+				int next = PickNextIndex(list.Count);
 				string path = list[next];
-				if (path == _loadingPath) return;
+				// 单曲歌单(Garage 只有 1 首) / Single 模式：next 就是当前曲目也照样预载，
+				// 放完直接换到预载好的 clip，避免结束时现解码导致卡帧
 
 				_prefPath = path;
 				_prefIndex = next;
@@ -1269,7 +1403,8 @@ namespace Ronin.NRProjectRonin
 					{
 						UINowPlaying u = arr[i];
 						if (u == null) continue;
-						try { u.SetTrackName(name); } catch { }
+						// AZX 兼容：不再 HarmonyPatch UINowPlaying.SetTrackName，直接改它的 TMP_Text 字段。
+						UINowPlayingNameSync.ApplyTo(u, name);
 					}
 				}
 			}
@@ -1305,6 +1440,7 @@ namespace Ronin.NRProjectRonin
 
 		// Token: 0x0400007D RID: 125
 		internal static ConfigEntry<bool> Enabled;
+		internal static ConfigEntry<string> PlayMode;
 		internal static bool ShowNames;
 		internal static UnityEngine.KeyCode NextKey = UnityEngine.KeyCode.RightArrow;
 		internal static UnityEngine.KeyCode PrevKey = UnityEngine.KeyCode.LeftArrow;
@@ -1326,13 +1462,15 @@ namespace Ronin.NRProjectRonin
 		private static int _activeSrc;
 		private static float _endAt;
 		private static UnityWebRequest _prefReq;
+	private static string _pendingState;
+	private static float _pendingAt;
 		private static AudioClip _prefClip;
 		private static string _prefPath;
 		private static int _prefIndex = -1;
 		private static readonly System.Collections.Generic.Dictionary<string, int> _stateIndex = new System.Collections.Generic.Dictionary<string, int>();
 		private static readonly System.Collections.Generic.List<UnityWebRequest> _reqQueue = new System.Collections.Generic.List<UnityWebRequest>();
 
-		private static AudioSource ActiveSrc()
+		internal static AudioSource ActiveSrc()
 		{
 			return (_activeSrc == 0) ? _src : _src2;
 		}
@@ -1346,7 +1484,7 @@ namespace Ronin.NRProjectRonin
 		private static readonly Dictionary<string, List<string>> _lists = new Dictionary<string, List<string>>();
 
 		// Token: 0x04000085 RID: 133
-		private static string _stateKey = "";
+		internal static string _stateKey = "";
 		private static float _nextHeavy;
 		static float _nextStateChange;
 		private static string _cachedState = "";
@@ -1358,7 +1496,7 @@ namespace Ronin.NRProjectRonin
 		private static string _trackState = "";
 
 		// Token: 0x04000088 RID: 136
-		private static int _index = -1;
+		internal static int _index = -1;
 
 		// Token: 0x04000089 RID: 137
 		private static UnityWebRequest _req;
@@ -1369,7 +1507,6 @@ namespace Ronin.NRProjectRonin
 		// Token: 0x0400008B RID: 139
 		private static AudioClip _readyClip;
 		private static AudioClip _pendingClip;
-		private static float _pendingAt;
 		private static UnityWebRequest _reqKeep;
 
 		// Token: 0x0400008C RID: 140
@@ -1396,4 +1533,10 @@ namespace Ronin.NRProjectRonin
 		// Token: 0x04000093 RID: 147
 		internal static string _vanillaName = "";
 	}
+
 }
+
+// AZX 兼容：原先这里的 PhonePanelGuiTop 对 PlanetJem.Localization.LocalizationToolsHost.OnGUI
+// 做了 Harmony detour，只为了画 IMGUI 歌单面板（面板本身已因掉帧被 DrawPhonePanel 内部关闭）。
+// 现在绘制调用并入 MusicTickHostPatch（自建 PlanetJem.Debugging.ImguiDrawer.OnGUI），
+// 不再 detour 任何游戏 UI 方法。
