@@ -3,12 +3,22 @@
 Small client-side BepInEx 6 (IL2CPP) plugins for **NIGHT-RUNNERS PRIVATE ALPHA 3.3.12**
 (Unity 6000.7, IL2CPP metadata 111).
 
-Built against **BepInEx 6.0.0-be.793**. The current official bleeding-edge build is
-**6.0.0-be.794** — download it from
-[BepInEx Bleeding Edge](https://builds.bepinex.dev/projects/bepinex_be)
-(`BepInEx-Unity.IL2CPP-win-x64-*.zip`). This repository does **not** bundle BepInEx,
-game assemblies/interop DLLs, or any AZX777 framework files — only source for plugins
-we wrote ourselves.
+Built against **BepInEx 6.0.0-be.793** with **patched LibCpp2IL / Cpp2IL** for IL2CPP
+metadata 111.
+
+> **IMPORTANT — metadata 111:** stock official BepInEx 6 (including the current
+> bleeding-edge **6.0.0-be.794**) does **not** parse NIGHT-RUNNERS 3.3.12's IL2CPP
+> metadata 111 yet. Installing stock BepInEx will fail before any plugin loads.
+> You need a **metadata-111-capable BepInEx setup** (patched LibCpp2IL / Cpp2IL.Core
+> and matching generated interop). This repository does **not** bundle BepInEx,
+> game assemblies, generated interop DLLs, the patched core, or any AZX777 framework
+> files — only source for plugins we wrote ourselves. Ask Ronin for the current
+> 3.3.12 metadata-111 BepInEx compatibility pack (or build it from upstream
+> BepInEx/LibCpp2IL sources with the v111 metadata changes).
+>
+> Official [BepInEx Bleeding Edge](https://builds.bepinex.dev/projects/bepinex_be)
+> (`BepInEx-Unity.IL2CPP-win-x64-*.zip`) is the right place to watch for future
+> upstream metadata-111 support.
 
 > **Heads-up:** some plugins were removed and several new ones were added in this
 > 3.3.12 refresh — explore freely!  
@@ -16,9 +26,10 @@ we wrote ourselves.
 
 ## Install
 
-1. Install the official BepInEx 6 IL2CPP bleeding-edge build into your NR folder
-   ([installation guide](https://docs.bepinex.dev/master/articles/user_guide/installation/index.html)).
-   Launch the game once so BepInEx generates `BepInEx/interop` for your game version.
+1. Set up a **metadata-111-capable** BepInEx 6 IL2CPP environment for NR 3.3.12
+   (patched core + generated interop). Stock official BepInEx 6 — including be.794 —
+   is **not** sufficient for metadata 111. Launch the game once so `BepInEx/interop`
+   exists for your game version.
 2. Grab the plugin-only release zip from the **Releases** page (or build from source
    below) and drop the desired DLLs into `BepInEx/plugins/`.
 3. Start the game and check `BepInEx/LogOutput.log` for the plugin load lines.
@@ -74,8 +85,10 @@ included here**.
 
 ## Build from source
 
-Requirements: .NET SDK capable of targeting `net6.0`; an installed NR 3.3.12 with
-BepInEx 6 IL2CPP (so `BepInEx/core` and generated `BepInEx/interop` exist).
+Requirements: .NET SDK capable of targeting `net6.0`; an installed NR 3.3.12 with a
+metadata-111-capable BepInEx 6 IL2CPP setup (so `BepInEx/core` and generated
+`BepInEx/interop` exist). Stock official BepInEx cannot generate interop for
+metadata 111 yet — see the note at the top.
 
 ```powershell
 dotnet build plugins/car-girl/Ronin.CarGirl.csproj -c Release `
